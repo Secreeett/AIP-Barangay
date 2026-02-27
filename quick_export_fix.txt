@@ -1,0 +1,79 @@
+QUICK FIX FOR FINANCIAL EXPENSES IN EXPORT
+=============================================
+
+Ang problema: Ang financial_expences ay hindi naka-include sa Excel export.
+
+SOLUTION OPTIONS:
+
+OPTION 1: Manual Edit (Recommended - 5 minutes)
+------------------------------------------------
+1. Open Controllers/ExportController.php sa text editor
+2. Press CTRL+H (Find and Replace)
+3. Do these replacements IN ORDER:
+
+   Replace #1 - Add FE variable:
+   Find:     $co = floatval($project['capital_outlay'] ?? 0);
+             $total = $ps + $mooe + $co;
+   Replace:  $co = floatval($project['capital_outlay'] ?? 0);
+             $fe = floatval($project['financial_expences'] ?? 0);
+             $total = $ps + $mooe + $co + $fe;
+
+   Replace #2 - Add FE to accumulation:
+   Find:     $total_co += $co;
+             $grand_total += $total;
+   Replace:  $total_co += $co;
+             $total_fe += $fe;
+             $grand_total += $total;
+
+   Replace #3 - Initialize FE total:
+   Find:     $total_co = 0;
+             $grand_total = 0;
+   Replace:  $total_co = 0;
+             $total_fe = 0;
+             $grand_total = 0;
+
+   Replace #4 - Add FE to row output (find this 2 times):
+   Find:     $sheet->setCellValue('J' . $row, $co);
+             $sheet->setCellValue('K' . $row, $total);
+   Replace:  $sheet->setCellValue('J' . $row, $co);
+             $sheet->setCellValue('K' . $row, $fe);
+             $sheet->setCellValue('L' . $row, $total);
+
+   Replace #5 - Add FE to summary (find this 2 times):
+   Find:     $sheet->setCellValue('J' . $row, $total_co);
+             $sheet->setCellValue('K' . $row, $grand_total);
+   Replace:  $sheet->setCellValue('J' . $row, $total_co);
+             $sheet->setCellValue('K' . $row, $total_fe);
+             $sheet->setCellValue('L' . $row, $grand_total);
+
+   Replace #6 - Add FE column header (find this 2 times):
+   Find:     $sheet->setCellValue('J' . $row, 'Capital Outlay (CO)');
+             $sheet->setCellValue('K' . $row, 'Total (H+I+J)');
+   Replace:  $sheet->setCellValue('J' . $row, 'Capital Outlay (CO)');
+             $sheet->setCellValue('K' . $row, 'Financial Expenses');
+             $sheet->setCellValue('L' . $row, 'Total (H+I+J+K)');
+
+   Replace #7 - Add FE column width (find this 2 times):
+   Find:     $sheet->getColumnDimension('J')->setWidth(18); // Capital Outlay
+             $sheet->getColumnDimension('K')->setWidth(18); // Total
+   Replace:  $sheet->getColumnDimension('J')->setWidth(18); // Capital Outlay
+             $sheet->getColumnDimension('K')->setWidth(18); // Financial Expenses
+             $sheet->getColumnDimension('L')->setWidth(18); // Total
+
+   Replace #8 - Update AMOUNT header span (find this 2 times):
+   Find:     $sheet->mergeCells('H' . $row . ':K' . $row);
+   Replace:  $sheet->mergeCells('H' . $row . ':L' . $row);
+   (NOTE: Only replace the ones inside AMOUNT section, lines around 198-200 and 592-594)
+
+4. Save the file
+5. Test by exporting a project
+
+OPTION 2: Contact Developer
+----------------------------
+If manual editing is too complex, let me know and I'll provide a complete pre-fixed file.
+
+After Fix, Financial Expenses will:
+✅ Show in Column K of Excel export  
+✅ Be included in Total calculation (Column L)
+✅ Display in both Barangay and All Projects exports
+
